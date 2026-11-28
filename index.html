@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="tr"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>GÖLGE ADA – Hayatta Kalma</title>
+<title>SHADOW ISLE – Survival</title>
 <style>
 :root{--bg:#070b14;--panel:rgba(10,14,24,.88);--ink:#e9e4d8;--mut:#9a9486;--acc:#e8873a;--line:rgba(255,255,255,.12);box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
 html,body{height:100%;margin:0;background:var(--bg);color:var(--ink);font-family:Georgia,'Times New Roman',serif;overflow:hidden}
@@ -44,14 +44,14 @@ input[type=checkbox]{width:20px;height:20px;accent-color:var(--acc)}
 </style></head><body>
 <canvas id="bg"></canvas><div class="vig"></div><div id="fps">FPS</div>
 <div id="menu">
- <h1>GÖLGE ADA</h1><p class="sub">Yamyamların gölgesinde hayatta kal</p>
+ <h1>SHADOW ISLE</h1><p class="sub">Yamyamların gölgesinde hayatta kal</p>
  <button class="btn" id="bPlay">Oyuna Başla</button>
- <button class="btn" disabled>Devam Et</button>
+ <button class="btn" id="bCont">Devam Et</button>
  <button class="btn" id="bSet">Ayarlar</button>
  <button class="btn" id="bHow">Nasıl Oynanır</button>
  <button class="btn" id="bFs">Tam Ekran</button>
 </div>
-<div class="ver">v0.2 · alfa</div>
+<div class="ver">v0.3 · alpha</div>
 
 <div class="modal" id="mSet"><div class="box">
  <div class="hd"><h2>Ayarlar</h2><button class="x" data-close>×</button></div>
@@ -67,7 +67,7 @@ input[type=checkbox]{width:20px;height:20px;accent-color:var(--acc)}
  <b>Kaynaklar:</b> Baltayla ağaç kes: ağaç devrilir ve 5 odun düşer. Kazmayla dağlardan kömür, demir, altın ve kristal kır. Demir cevherini ateşte kömürle eritip külçe yap.<br><br>
  <b>Canlılar:</b> Tavşan, yengeç ve yaban domuzu avla, ateşte pişir. Denizde köpek balıkları var, balık tutabilirsin.<br><br>
  <b>Gün–gece:</b> Gündüz yaklaşık 1 saat 5 dakika sürer. Gece önünü göremezsin: ateş yak, meşale tut, çadırda uyu.<br><br>
- <b>Yamyamlar:</b> İlk günler seni ağaçların arasından izlerler, baktığında kaybolurlar. Köylerinden erzak çalabilirsin ama sonra saldırırlar. Meşale ve ateş onları uzaklaştırır.
+ <b>Yamyamlar:</b> İlk günler seni ağaçların arasından izlerler, baktığında kaybolurlar. Köylerinden erzak çalabilirsin ama sonra saldırırlar. Meşale ve ateş onları uzaklaştırır.<br><br><b>Hava ve ses:</b> Yağmur ve gök gürültüsü olabilir; yağmurda susuzluğun azalır. Yamyamlar yakındayken davul sesleri duyarsın. Saatin yanında pusula (K/G/D/B) var. Oyun otomatik kaydolur; ana menüden Devam Et ile kaldığın yerden sürdürürsün.
  </div>
  <div class="ft"><span></span><button class="sm" data-close>Kapat</button></div>
 </div></div>
@@ -148,7 +148,7 @@ function drawBody(){
 const open=id=>{$(id).classList.add('on')},close=()=>document.querySelectorAll('.modal').forEach(m=>m.classList.remove('on'));
 document.querySelectorAll('[data-close]').forEach(b=>b.onclick=close);
 $('#bSet').onclick=()=>{drawTabs();drawBody();open('#mSet')};
-$('#bHow').onclick=()=>open('#mHow');
+$('#bHow').onclick=()=>open('#mHow');try{if(!localStorage.getItem('ada_save2'))$('#bCont').disabled=true}catch(e){$('#bCont').disabled=true}$('#bCont').onclick=()=>{window.startGame(true)};
 $('#bReset').onclick=()=>{def();save();apply();drawBody()};
 $('#bFs').onclick=()=>{const d=document;try{d.fullscreenElement?d.exitFullscreen():d.documentElement.requestFullscreen()}catch(e){}};
 addEventListener('keydown',e=>{if(e.code==='Escape')close()});
@@ -265,7 +265,7 @@ $('#bPlay').onclick=()=>{
  st.onclick=()=>{if(storyOn){storyOn=0;st.classList.remove('on');window.startGame&&window.startGame()}};
 };
 addEventListener('keydown',e=>{if(e.code==='Escape'&&storyOn){storyOn=0;$('#story').classList.remove('on')}});
-window.G=()=>({c:cfg,k:keys});apply();requestAnimationFrame(frame);
+window.G=()=>({c:cfg,k:keys,mute:()=>{try{AC&&AC.close()}catch(e){}}});apply();requestAnimationFrame(frame);
 })();
 </script>
 <style>
@@ -300,24 +300,76 @@ window.G=()=>({c:cfg,k:keys});apply();requestAnimationFrame(frame);
 .kb{border-bottom-width:3px}
 .mi{display:flex;justify-content:space-between;gap:14px;padding:7px 2px;font-size:13px;color:#cfc8b8;border-bottom:1px solid rgba(255,255,255,.05)}.mi b{color:var(--ink);font-weight:400;text-align:right}
 .sl{cursor:pointer}.sl:hover{border-color:#e8873a}
+#vg{position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at center,transparent 50%,rgba(180,0,0,.8));opacity:0;transition:opacity .3s}
 </style>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>
 (function(){
-const T=THREE,R=Math.random,Q=s=>document.querySelector(s),cl=(v,a,b)=>Math.max(a,Math.min(b,v)),lp=(a,b,t)=>a+(b-a)*t,kn=c=>(c||'').replace('Key','').replace('Left','').replace('Space','Boşluk');
+let R=Math.random;const mul=a=>()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};const T=THREE,Q=s=>document.querySelector(s),cl=(v,a,b)=>Math.max(a,Math.min(b,v)),lp=(a,b,t)=>a+(b-a)*t,kn=c=>(c||'').replace('Key','').replace('Left','').replace('Space','Boşluk');
 const IT={wood:['🪵','Odun'],stone:['🪨','Taş'],coco:['🥥','Hindistan cevizi'],fish:['🐟','Çiğ balık'],cooked:['🍣','Pişmiş balık'],meat:['🥩','Çiğ et'],cmeat:['🍖','Pişmiş et'],su:['💧','Su şişesi'],can:['🥫','Konserve'],torch:['🔥','Meşale'],dal:['🌿','Dal'],cubuk:['🥢','Çubuk'],coal:['⚫','Kömür'],iron:['🟠','Demir cevheri'],ingot:['🔩','Demir külçesi'],gold:['🟡','Altın'],crys:['💎','Kristal'],wAxe:['🪓','Tahta balta'],sAxe:['🪓','Taş balta'],iAxe:['🪓','Demir balta'],wPick:['⛏️','Tahta kazma'],sPick:['⛏️','Taş kazma'],iPick:['⛏️','Demir kazma'],spear:['🔱','Mızrak']};
 const RC=[['Çubuk','cubuk',1,{dal:3}],['Tahta Balta','wAxe',1,{cubuk:1,dal:2}],['Taş Balta','sAxe',1,{cubuk:1,stone:2,dal:1}],['Demir Balta','iAxe',1,{cubuk:1,ingot:3}],['Tahta Kazma','wPick',1,{cubuk:2,dal:3}],['Taş Kazma','sPick',1,{cubuk:2,stone:3}],['Demir Kazma','iPick',1,{cubuk:2,ingot:3}],['Mızrak','spear',1,{cubuk:1,stone:1,dal:1}],['Meşale','torch',1,{cubuk:1,wood:1}]];
 const AXP={wAxe:1,sAxe:2,iAxe:4},PKT={wPick:1,sPick:2,iPick:3},OR={coal:{t:1,c:0x222222},iron:{t:2,c:0xd9a066},gold:{t:3,c:0xf5d03a},crys:{t:3,c:0x4be8ff}};
-window.startGame=function(){
+window.startGame=function(cont){
 if(window.GAME)return;window.GAME=1;['#bg','#menu','.vig','.ver'].forEach(s=>Q(s).style.display='none');
-const {c:C,k:K}=window.G();K.tool=K.tool||'KeyQ';
+const {c:C,k:K}=window.G();K.tool=K.tool||'KeyQ';try{window.G().mute()}catch(e){}let SV=null;if(cont){try{SV=JSON.parse(localStorage.getItem('ada_save2'))}catch(e){}}const SEED=SV?SV.seed:(Math.random()*1e9)|0,VEG=SV&&SV.veg!=null?SV.veg:C.veg;R=mul(SEED);
 const gm=document.createElement('div');gm.id='gm';
-gm.innerHTML=`<div id="xh"></div><div id="top"><b id="clk"></b><div id="hint"></div></div><div id="hud"><div class="b"><i id="b0" style="background:#d34a3a"></i></div><div class="b"><i id="b1" style="background:#d99a3a"></i></div><div class="b"><i id="b2" style="background:#3a9ad9"></i></div><div class="b"><i id="b3" style="background:#9a6ad9"></i></div><small>Can · Açlık · Su · Enerji</small></div><div id="inv"></div><div id="bm">İnşa: <b>1</b> Ateş (3 odun, 2 taş) · <b>2</b> Çadır (6 odun) · <b>3</b> Sandık (4 odun)</div><div id="iv"></div><div id="msg"></div><div id="dk">…gözlerini yavaşça açıyorsun</div><div id="ov"></div>`;
+gm.innerHTML=`<div id="xh"></div><div id="top"><b id="clk"></b><div id="hint"></div></div><div id="hud"><div class="b"><i id="b0" style="background:#d34a3a"></i></div><div class="b"><i id="b1" style="background:#d99a3a"></i></div><div class="b"><i id="b2" style="background:#3a9ad9"></i></div><div class="b"><i id="b3" style="background:#9a6ad9"></i></div><small>Can · Açlık · Su · Enerji</small></div><div id="vg"></div><div id="inv"></div><div id="bm">İnşa: <b>1</b> Ateş (3 odun, 2 taş) · <b>2</b> Çadır (6 odun) · <b>3</b> Sandık (4 odun)</div><div id="iv"></div><div id="msg"></div><div id="dk">…gözlerini yavaşça açıyorsun</div><div id="ov"></div>`;
 document.body.appendChild(gm);
 const $=s=>gm.querySelector(s);$('#hud').style.zoom=C.hud/100;
+/* ---- SES MOTORU ---- */
+const AU=new (window.AudioContext||window.webkitAudioContext)(),MG=AU.createGain();MG.gain.value=C.vMaster/100;MG.connect(AU.destination);
+const bus=n=>{const g=AU.createGain();g.gain.value=C[n]/100;g.connect(MG);return g},bMus=bus('vMusic'),bAmb=bus('vAmb'),bSfx=bus('vSfx'),bTri=bus('vTribe');
+const nbuf=AU.createBuffer(1,AU.sampleRate*2,AU.sampleRate),nd=nbuf.getChannelData(0);for(let i=0;i<nd.length;i++)nd[i]=Math.random()*2-1;
+function noise(dur,f1,f2,type,vol,b,q,wh){const t0=AU.currentTime+(wh||0),s=AU.createBufferSource(),f=AU.createBiquadFilter(),g=AU.createGain();s.buffer=nbuf;f.type=type;f.Q.value=q||1;f.frequency.setValueAtTime(f1,t0);if(f2)f.frequency.exponentialRampToValueAtTime(f2,t0+dur);g.gain.setValueAtTime(0,t0);g.gain.linearRampToValueAtTime(vol,t0+Math.min(.02,dur/3));g.gain.exponentialRampToValueAtTime(.0001,t0+dur);s.connect(f);f.connect(g);g.connect(b);s.start(t0);s.stop(t0+dur+.05)}
+function tone(f1,f2,dur,type,vol,b,wh){const t0=AU.currentTime+(wh||0),o=AU.createOscillator(),g=AU.createGain();o.type=type;o.frequency.setValueAtTime(f1,t0);if(f2)o.frequency.exponentialRampToValueAtTime(f2,t0+dur);g.gain.setValueAtTime(0,t0);g.gain.linearRampToValueAtTime(vol,t0+.01);g.gain.exponentialRampToValueAtTime(.0001,t0+dur);o.connect(g);g.connect(b);o.start(t0);o.stop(t0+dur+.05)}
+const SF={
+stepSand:()=>noise(.14,2200,800,'bandpass',.14,bSfx,.8),stepGrass:()=>noise(.1,1400,500,'bandpass',.11,bSfx,.8),
+stepStone:()=>{noise(.06,3500,1500,'highpass',.1,bSfx);tone(900,500,.05,'square',.04,bSfx)},stepWater:()=>noise(.28,900,350,'lowpass',.22,bSfx),
+land:()=>noise(.18,600,200,'lowpass',.3,bSfx),jump:()=>noise(.1,800,1600,'bandpass',.1,bSfx),
+chop:()=>{noise(.09,3200,700,'bandpass',.45,bSfx,1.2);tone(170,60,.16,'square',.2,bSfx)},
+pick:()=>{tone(1900,950,.2,'triangle',.22,bSfx);noise(.05,5200,5200,'highpass',.2,bSfx)},
+stone:()=>{noise(.07,2500,900,'bandpass',.25,bSfx);tone(300,120,.08,'sine',.15,bSfx)},
+rustle:()=>noise(.25,3000,5000,'highpass',.12,bSfx),
+hit:()=>{noise(.1,900,300,'lowpass',.35,bSfx);tone(220,90,.12,'sawtooth',.1,bSfx)},
+fall:()=>{noise(1.2,500,120,'lowpass',.35,bSfx);tone(240,120,1.1,'sawtooth',.07,bSfx);tone(70,32,.6,'sine',.9,bSfx,1.25);noise(.5,350,90,'lowpass',.5,bSfx,1,1.25)},
+pickup:()=>tone(660,990,.1,'sine',.18,bSfx),drop:()=>tone(220,100,.12,'sine',.3,bSfx),
+craft:()=>{tone(523,0,.1,'triangle',.2,bSfx);tone(659,0,.1,'triangle',.2,bSfx,.1);tone(784,0,.18,'triangle',.22,bSfx,.2)},
+build:()=>{tone(110,60,.14,'square',.25,bSfx);tone(110,60,.14,'square',.25,bSfx,.22);noise(.1,1500,500,'bandpass',.3,bSfx,1,.22)},
+eat:()=>{for(let i=0;i<3;i++)noise(.08,1600,900,'bandpass',.25,bSfx,2,i*.17)},
+drink:()=>{for(let i=0;i<3;i++)tone(300+i*40,520,.12,'sine',.22,bSfx,i*.16)},
+open:()=>{tone(140,90,.3,'sawtooth',.12,bSfx);noise(.25,1500,600,'bandpass',.2,bSfx)},
+sizzle:()=>noise(.8,5000,3500,'highpass',.15,bSfx),splash:()=>noise(.4,1200,400,'lowpass',.3,bSfx),torch:()=>noise(.5,700,3500,'highpass',.15,bSfx),
+hurt:()=>{tone(130,50,.3,'sawtooth',.38,bSfx);noise(.2,700,200,'lowpass',.35,bSfx)},
+shark:()=>{tone(70,38,1,'sine',.6,bSfx);noise(.6,400,100,'lowpass',.4,bSfx)},
+boar:()=>{tone(110,65,.4,'sawtooth',.22,bSfx);noise(.3,500,200,'lowpass',.2,bSfx)},
+death:()=>tone(200,40,2.2,'sawtooth',.35,bSfx),
+thunder:()=>{noise(3,300,60,'lowpass',.7,bAmb);noise(1.2,150,50,'lowpass',.6,bAmb,1,.3)},
+drum:()=>{for(let i=0;i<4;i++){tone(95,45,.3,'sine',.8,bTri,i*.45);noise(.1,800,300,'lowpass',.3,bTri,1,i*.45)}},
+call:()=>{tone(330,200,.9,'triangle',.18,bTri);tone(335,205,.9,'sawtooth',.05,bTri)},
+whisper:()=>noise(1.1,2600,3600,'bandpass',.1,bTri,9)};
+function sfx(n){if(AU.state!=='running')return;const v=SF[n];if(v)v()}
+function loopNoise(f,type,q,b){const s=AU.createBufferSource(),fl2=AU.createBiquadFilter(),g=AU.createGain();s.buffer=nbuf;s.loop=true;fl2.type=type;fl2.frequency.value=f;fl2.Q.value=q;g.gain.value=0;s.connect(fl2);fl2.connect(g);g.connect(b);s.start();return g}
+const gWave=loopNoise(450,'lowpass',.7,bAmb),gWind=loopNoise(500,'bandpass',.5,bAmb),gRain=loopNoise(5000,'highpass',.5,bAmb);
+{const lf=AU.createOscillator(),lg=AU.createGain();lf.frequency.value=.11;lg.gain.value=.07;lf.connect(lg);lg.connect(gWave.gain);lf.start()}
+const pad=[110,164.8,220,277.2].map((f,i)=>{const o=AU.createOscillator(),g=AU.createGain(),lf=AU.createOscillator(),lg=AU.createGain();o.type='sine';o.frequency.value=f;g.gain.value=0;lf.frequency.value=.04+i*.03;lg.gain.value=.02;lf.connect(lg);lg.connect(g.gain);lf.start();o.connect(g);g.connect(bMus);o.start();return g});
+const tens=[55,58.3,82.4].map(f=>{const o=AU.createOscillator(),g=AU.createGain(),fl2=AU.createBiquadFilter();o.type='sawtooth';o.frequency.value=f;g.gain.value=0;fl2.type='lowpass';fl2.frequency.value=220;o.connect(fl2);fl2.connect(g);g.connect(bMus);o.start();return g});
+let stepT=0,wasAir=false,chT=2,heartT=0,trT=15;
+function audioTick(dt,lv,mv,rn,h0,gy){
+const d=Math.hypot(P.x,P.z),air=P.y>gy+.1;
+gWave.gain.value=.1+.3*cl((d-50)/35,0,1);gWind.gain.value=.01+.05*cl(P.y/22,0,1)+.03*(1-lv)+.05*rain;gRain.gain.value=.12*rain;
+pad.forEach(g=>g.gain.value=.05*(.6+.4*lv));
+let near=99;EN.forEach(e=>{if(e.st==='on')near=Math.min(near,Math.hypot(e.x-P.x,e.z-P.z))});
+tens.forEach(g=>g.gain.value=near<45?.12*(1-near/45)*(atk?1.6:1):0);
+if(mv>0&&!air){stepT-=dt;if(stepT<=0){stepT=rn?.33:.5;sfx(h0<-.1?'stepWater':h0<1?'stepSand':h0<6.5?'stepGrass':'stepStone')}}
+if(wasAir&&!air)sfx('land');if(!wasAir&&air)sfx('jump');wasAir=air;
+chT-=dt;if(chT<=0){chT=1.5+Math.random()*4;if(lv>.5&&rain<.3){const b=1800+Math.random()*2200;tone(b,b*1.4,.09,'sine',.12*cl(1-d/100,.3,1),bAmb);tone(b*1.2,b,.07,'sine',.1,bAmb,.12)}else if(lv<.3){for(let i=0;i<5;i++)tone(4300,0,.03,'square',.015,bAmb,i*.07);if(Math.random()<.12){tone(420,380,.5,'sine',.12,bAmb);tone(400,350,.7,'sine',.1,bAmb,.7)}}}
+let fdd=99;FIRES.forEach(f=>fdd=Math.min(fdd,Math.hypot(f.x-P.x,f.z-P.z)));if(fdd<16&&Math.random()<dt*9)noise(.04,3500,2500,'highpass',.14*(1-fdd/16),bAmb);
+if(S.hp<35){heartT-=dt;if(heartT<=0){heartT=.9;tone(60,35,.15,'sine',.7,bSfx);tone(55,32,.18,'sine',.6,bSfx,.2)}}
+if(near<70){trT-=dt;if(trT<=0){trT=10+Math.random()*14;Math.random()<.5?sfx('drum'):sfx('call')}}}
+
 const ctl='Hareket: '+['fwd','left','back','right'].map(k=>kn(K[k])).join(' ')+' · Koş: '+kn(K.run)+' · Zıpla: '+kn(K.jump)+' · Etkileşim/Vur: '+kn(K.use)+' veya sol tık · Envanter/Üretim: '+kn(K.inv)+' · İnşa: '+kn(K.build)+' · Meşale: '+kn(K.torch)+' · Alet değiştir: '+kn(K.tool)+' · Ye/İç: '+kn(K.eat);
 const ovH=a=>`<h2>${a}</h2><p>Yerdeki sarmaşıklardan dal topla → 3 dal = çubuk → çubuk + 2 dal = tahta balta. Baltayla ağaç kes (devrilir, 5 odun düşer), kazmayla dağlardan maden kır. Yamyamlar seni izliyor: baktığında kaybolurlar ama birkaç gün sonra saldıracaklar. Meşale ve ateş onları uzak tutar. Denizde köpek balıkları var!</p><p>${ctl}</p><p><b>Devam etmek için tıkla</b></p><button class="sm" id="bq">Menüye dön</button>`;
-$('#ov').innerHTML=ovH('Gölge Ada');$('#bq').onclick=e=>{e.stopPropagation();location.reload()};
+$('#ov').innerHTML=ovH('Shadow Isle');$('#bq').onclick=e=>{e.stopPropagation();location.reload()};
 /* renderer */
 const rd=new T.WebGLRenderer({antialias:C.quality>1});rd.setPixelRatio(Math.min(devicePixelRatio,2)*C.res/100);rd.setSize(innerWidth,innerHeight);gm.prepend(rd.domElement);rd.shadowMap.enabled=C.shadow>0;
 const sc=new T.Scene(),cam=new T.PerspectiveCamera(C.fov,innerWidth/innerHeight,.1,Math.max(C.view,900));sc.add(cam);
@@ -355,7 +407,7 @@ const mk=(geo,mat,arr)=>{const m=new T.InstancedMesh(geo,mat,arr.length||1),d=ne
 const Z=new T.Matrix4().makeScale(0,0,0),zero=(m,i)=>{m.setMatrixAt(i,Z);m.instanceMatrix.needsUpdate=true};
 /* ağaçlar, kayalar, sarmaşık, madenler */
 const pines=[],palms=[],rocks=[],VN=[],ORE=[];
-for(let i=0,n=[120,230,360][C.veg];i<n;i++){const[x,z,h]=land(.9,7);if(Math.hypot(x-84,z)<7||Math.hypot(x+52,z+38)<15)continue;const p=h>=2.6;(p?pines:palms).push({x,z,h,s:.8+R()*.6,hp:8,ty:p?'p':'l',co:3})}
+for(let i=0,n=[120,230,360][VEG];i<n;i++){const[x,z,h]=land(.9,7);if(Math.hypot(x-84,z)<7||Math.hypot(x+52,z+38)<15)continue;const p=h>=2.6;(p?pines:palms).push({x,z,h,s:.8+R()*.6,hp:8,ty:p?'p':'l',co:3})}
 for(let i=0;i<45;i++){const[x,z,h]=land(.2,7);rocks.push({x,z,h,s:.6+R()*.9})}
 for(let i=0;i<80;i++){const[x,z,h]=land(1.2,6);VN.push({x,z,h:h+.06,s:.8+R()*.5})}
 const all=pines.concat(palms);
@@ -384,6 +436,7 @@ const fireMat=new T.MeshBasicMaterial({color:0xff8a22});
 function mkFire(x,z){const h=Hh(x,z),g=new T.Group();g.position.set(x,h,z);box(1.2,.2,.2,0x3a2412,0,.1,0,g);box(.2,.2,1.2,0x3a2412,0,.2,0,g);const f=new T.Mesh(new T.BoxGeometry(.4,.9,.4),fireMat);f.position.y=.65;g.add(f);const l=new T.PointLight(0xff8a2a,1.6,28);l.position.y=1.2;g.add(l);sc.add(g);const o={x,z,t:'fire',l,f};OB.push(o);FIRES.push(o)}
 function mkTent(x,z){const m=new T.Mesh(new T.ConeGeometry(2,2.2,4),new T.MeshLambertMaterial({color:0xc9b27c}));m.position.set(x,Hh(x,z)+1.1,z);m.rotation.y=.78;sc.add(m);OB.push({x,z,t:'tent',m})}
 function mkChest(x,z){const m=box(1,.6,.7,0x6a4a22,x,Hh(x,z)+.3,z);OB.push({x,z,t:'chest',m,inv:{}})}
+const BASE=OB.length;R=Math.random;
 /* canlılar */
 const shark=new T.Group();box(.4,1.5,.5,0x4a5560,0,.6,0,shark);box(1,.5,3.2,0x4a5560,0,-.2,0,shark);shark.position.set(100,-.1,0);sc.add(shark);shark.visible=!!C.shark;let sx=100,sz=0,shA=0,shCd=0;
 const NF=36,fm=new T.InstancedMesh(new T.ConeGeometry(.12,.5,4).rotateZ(-Math.PI/2),new T.MeshBasicMaterial({color:0xffffff}),NF),fd=new T.Object3D(),fa=[];
@@ -420,7 +473,8 @@ function chips(x,y,z,c,n){for(let i=0;i<(n||6);i++){const m=new T.Mesh(cgeo,cmat
 const FT=[],DR=[],lg=new T.BoxGeometry(.5,.5,1.1);
 function treeMesh(ty){const g=new T.Group(),a=new T.Mesh(new T.BoxGeometry(.6,5,.6).translate(0,2.5,0),mBark);g.add(a);
 const L=(w,h,d,y)=>{const m=new T.Mesh(new T.BoxGeometry(w,h,d).translate(0,y,0),ty=='p'?mLeafP:mLeafL);g.add(m)};if(ty=='p'){L(3.4,2,3.4,5.5);L(2.2,1.6,2.2,7.3)}else{L(4.4,.6,4.4,5.3);L(1.4,.6,1.4,5.9)}return g}
-function fell(o){const ar=o.ty=='p'?pines:palms;ar.splice(ar.indexOf(o),1);zero(trM,o.i);zero(o.m1,o.ci);zero(o.m2,o.ci);
+const felled=[],mined=[],vined=[];function rmTree(o){const ar=o.ty=='p'?pines:palms,i=ar.indexOf(o);if(i>=0)ar.splice(i,1);zero(trM,o.i);zero(o.m1,o.ci);zero(o.m2,o.ci)}
+function fell(o){rmTree(o);felled.push(o.i);sfx('fall');
 const g=treeMesh(o.ty);g.position.set(o.x,o.h,o.z);g.scale.setScalar(o.s);sc.add(g);const dx=o.x-P.x,dz=o.z-P.z,d=Math.hypot(dx,dz)||1;FT.push({g,t:0,ax:new T.Vector3(dz/d,0,-dx/d),dx:dx/d,dz:dz/d,o});msg('Ağaç devriliyor!')}
 /* girdi */
 const KD={};
@@ -428,10 +482,10 @@ function renderInv(){const g=Object.keys(inv).filter(k=>inv[k]>0).map(k=>`<div c
 const rc=RC.map((r,i)=>{const ok=Object.keys(r[3]).every(k=>inv[k]>=r[3][k]);return `<div class="rc${ok?'':' no'}"><b>${IT[r[1]][0]} ${r[0]}</b><small>${Object.entries(r[3]).map(([k,v])=>IT[k][0]+v+' '+IT[k][1]).join(' + ')}</small><button class="sm" data-i="${i}" ${ok?'':'disabled'}>Yap</button></div>`}).join('');
 $('#iv').innerHTML=`<div class="col"><h3>Envanter</h3><div class="gr">${g}</div></div><div class="col"><h3>Üretim</h3>${rc}</div><div class="ivh"><b>Sol tık</b>: yere at (Shift = hepsi) · <b>Sağ tık</b>: kullan / ye / ele al<br>Ateşte: çiğ yiyecek pişir, demir cevheri + kömür = demir külçesi · Kapat: ${kn(K.inv)}</div>`;
 $('#iv').querySelectorAll('button[data-i]').forEach(b=>b.onclick=()=>craft(+b.dataset.i));$('#iv').querySelectorAll('.sl').forEach(s=>{s.onclick=e=>dropItem(s.dataset.k,e.shiftKey);s.oncontextmenu=e=>{e.preventDefault();useItem(s.dataset.k)}})}
-function craft(i){const r=RC[i];if(!Object.keys(r[3]).every(k=>inv[k]>=r[3][k]))return;for(const k in r[3])inv[k]-=r[3][k];inv[r[1]]+=r[2];msg(r[0]+' yapıldı!');if(AXP[r[1]]||PKT[r[1]]||r[1]=='spear')setHeld(r[1]);renderInv()}
+function craft(i){const r=RC[i];if(!Object.keys(r[3]).every(k=>inv[k]>=r[3][k]))return;for(const k in r[3])inv[k]-=r[3][k];inv[r[1]]+=r[2];sfx('craft');msg(r[0]+' yapıldı!');if(AXP[r[1]]||PKT[r[1]]||r[1]=='spear')setHeld(r[1]);renderInv()}
 const FOOD={su:[0,45,'Su içtin'],cmeat:[40,0,'Pişmiş et yedin'],cooked:[35,0,'Pişmiş balık yedin'],can:[30,0,'Konserve yedin'],coco:[10,15,'Hindistan cevizi'],fish:[12,0,'Çiğ balık… midemi bozdu',4],meat:[15,0,'Çiğ et… midemi bozdu',5]};
 function useItem(k){if(!(inv[k]>0))return;
-if(FOOD[k]){const f=FOOD[k];inv[k]--;S.hu=Math.min(100,S.hu+f[0]);S.th=Math.min(100,S.th+f[1]);if(f[3])S.hp-=f[3];msg(f[2])}
+if(FOOD[k]){const f=FOOD[k];sfx(k=='su'?'drink':'eat');inv[k]--;S.hu=Math.min(100,S.hu+f[0]);S.th=Math.min(100,S.th+f[1]);if(f[3])S.hp-=f[3];msg(f[2])}
 else if(k=='torch'){if(torchLeft>0){torchOn=true;msg('Meşale elinde')}else{inv.torch--;torchLeft=180;torchOn=true;msg('Meşaleyi yaktın')}}
 else if(AXP[k]||PKT[k]||k=='spear'){setHeld(k);msg(IT[k][1]+' eline alındı')}
 else msg('Bu eşya doğrudan kullanılamaz');
@@ -439,13 +493,13 @@ renderInv()}
 const ico={};
 function iconSprite(k){if(!ico[k]){const c=document.createElement('canvas');c.width=c.height=64;const x=c.getContext('2d');x.font='48px serif';x.textAlign='center';x.textBaseline='middle';x.fillText(IT[k][0],32,36);const t=new T.CanvasTexture(c);t.magFilter=T.NearestFilter;ico[k]=new T.SpriteMaterial({map:t,fog:false})}return new T.Sprite(ico[k])}
 function dropItem(k,all){if(!(inv[k]>0))return;const n=all?inv[k]:1;inv[k]-=n;if(held===k&&!inv[k])setHeld(null);
-const[fx,fz]=fw(),x=P.x+fx*2.4,z=P.z+fz*2.4,m=iconSprite(k);m.scale.setScalar(.8);m.position.set(x,Hh(x,z)+.6,z);sc.add(m);DR.push({m,x,z,y:m.position.y,k,q:n,w:1.5});msg(IT[k][1]+(n>1?' x'+n:'')+' yere atıldı');renderInv()}
+const[fx,fz]=fw(),x=P.x+fx*2.4,z=P.z+fz*2.4,m=iconSprite(k);m.scale.setScalar(.8);m.position.set(x,Hh(x,z)+.6,z);sc.add(m);DR.push({m,x,z,y:m.position.y,k,q:n,w:1.5});sfx('drop');msg(IT[k][1]+(n>1?' x'+n:'')+' yere atıldı');renderInv()}
 function toggleInv(){if(!invOpen){invOpen=true;run=false;renderInv();$('#iv').classList.add('on');document.exitPointerLock()}else{invOpen=false;$('#iv').classList.remove('on');run=true;rd.domElement.requestPointerLock&&rd.domElement.requestPointerLock()}}
 addEventListener('keydown',e=>{if(!window.GAME)return;if(['Space','Tab','ArrowUp','ArrowDown'].includes(e.code))e.preventDefault();KD[e.code]=1;
 if(e.code===K.inv&&go&&!dead&&(run||invOpen)){toggleInv();return}
 if(!run||dead)return;
 if(e.code===K.build){bm=!bm;$('#bm').style.display=bm?'block':'none'}
-if(e.code===K.torch){if(torchLeft<=0&&inv.torch>0){inv.torch--;torchLeft=180;torchOn=true}else if(torchLeft>0)torchOn=!torchOn;else msg('Meşalen yok. Üretim menüsünden yap.')}
+if(e.code===K.torch){sfx('torch');if(torchLeft<=0&&inv.torch>0){inv.torch--;torchLeft=180;torchOn=true}else if(torchLeft>0)torchOn=!torchOn;else msg('Meşalen yok. Üretim menüsünden yap.')}
 if(e.code===K.tool){const ow=['spear','wAxe','sAxe','iAxe','wPick','sPick','iPick'].filter(k=>inv[k]>0),i=ow.indexOf(held);setHeld(i+1<ow.length?ow[i+1]:null)}
 if(e.code===K.eat)eat();if(e.code===K.use)use();
 if(bm&&/^Digit[1-3]$/.test(e.code))build(+e.code[5])});
@@ -454,35 +508,43 @@ addEventListener('mousedown',e=>{if(window.GAME&&run&&!dead&&e.button===0&&docum
 const fw=()=>[-Math.sin(P.yaw),-Math.cos(P.yaw)];
 function build(n){const[fx,fz]=fw(),x=P.x+fx*2.8,z=P.z+fz*2.8;if(Hh(x,z)<.3)return msg('Buraya kurulmaz');
 const nd=[0,{wood:3,stone:2},{wood:6},{wood:4}][n],fn=[0,mkFire,mkTent,mkChest][n];
-for(const k in nd)if(inv[k]<nd[k])return msg('Malzeme yetersiz');for(const k in nd)inv[k]-=nd[k];fn(x,z);msg('Yapıldı');bm=false;$('#bm').style.display='none'}
-function eat(){const up=(h,w)=>{S.hu=Math.min(100,S.hu+h);S.th=Math.min(100,S.th+w)};
+for(const k in nd)if(inv[k]<nd[k])return msg('Malzeme yetersiz');for(const k in nd)inv[k]-=nd[k];fn(x,z);sfx('build');msg('Yapıldı');bm=false;$('#bm').style.display='none'}
+function eat(){const up=(h,w)=>{sfx(w>h?'drink':'eat');S.hu=Math.min(100,S.hu+h);S.th=Math.min(100,S.th+w)};
 if(inv.su&&S.th<85){inv.su--;up(0,45);msg('Su içtin')}else if(inv.cmeat&&S.hu<85){inv.cmeat--;up(40,0);msg('Pişmiş et yedin')}else if(inv.cooked&&S.hu<85){inv.cooked--;up(35,0);msg('Pişmiş balık yedin')}else if(inv.can&&S.hu<85){inv.can--;up(30,0);msg('Konserve yedin')}else if(inv.coco){inv.coco--;up(10,15);msg('Hindistan cevizi')}else if(inv.fish){inv.fish--;up(12,0);S.hp-=4;msg('Çiğ balık… midemi bozdu')}else if(inv.meat){inv.meat--;up(15,0);S.hp-=5;msg('Çiğ et… midemi bozdu')}else msg('Yiyecek/içecek yok')}
 function aim(){const[fx,fz]=fw();let best=null,bd=3.6;const ck=(o,t,r)=>{const dx=o.x-P.x,dz=o.z-P.z,d=Math.hypot(dx,dz)-r;if(d<bd&&(dx*fx+dz*fz)/(d+r+.001)>.55){bd=d;best={o,t}}};
 for(const o of pines)ck(o,'pine',.5);for(const o of palms)ck(o,'palm',.5);for(const o of rocks)ck(o,'rock',.8);for(const o of VN)ck(o,'vine',.3);for(const o of ORE)ck(o,'ore',.8);for(const o of AN)ck(o,o.t,.6);for(const o of OB)ck(o,o.t,.6);return best}
 const HT={pine:'Ağacı kes (balta)',palm:'Ağacı kes (balta)',rock:'Taş topla',vine:'Sarmaşıktan dal kopar',ore:'Maden kır (kazma)',rab:'Tavşana vur',crab:'Yengece vur',boar:'Yaban domuzuna vur!',crate:'Kasayı aç',loot:'Yamyam erzağını çal',fire:'Pişir / ocak',tent:'Uyu',chest:'Sandığı kullan'};
 function use(){if(cd>0)return;cd=.45;const a=aim(),h=Hh(P.x,P.z);
-if(!a){if(h<-.15&&h>-1.7){if(fcd<=0){fcd=1.2;sw=1;if(R()<.4){inv.fish++;msg('Balık yakaladın!')}else msg('Balık kaçtı…')}}return}
+if(!a){if(h<-.15&&h>-1.7){if(fcd<=0){fcd=1.2;sw=1;sfx('splash');if(R()<.4){inv.fish++;msg('Balık yakaladın!')}else msg('Balık kaçtı…')}}return}
 const o=a.o;
 switch(a.t){
-case'pine':case'palm':{const pw=ax();if(!pw)return msg('Balta lazım! Dal topla → '+kn(K.inv)+' ile balta yap');sw=1;setHeld(bestAxe());o.hp-=pw;chips(o.x,o.h+1.5,o.z,0x7a5a30);if(a.t=='palm'&&o.co>0){o.co--;inv.coco++}if(o.hp<=0)fell(o);break}
-case'rock':sw=1;inv.stone++;chips(o.x,o.h+.8,o.z,0x888888);break;
-case'vine':sw=1;inv.dal++;o.x=1e9;zero(vineM,o.i);msg('+1 Dal');break;
-case'ore':{const need=OR[o.k].t,pw=pk();if(pw<need)return msg(need==1?'Kazma gerek (Üretim menüsü)':'Daha güçlü kazma gerek');sw=1;setHeld(bestPick());o.hp-=pw;chips(o.x,o.h+.8,o.z,OR[o.k].c,7);if(o.hp<=0){zero(o.mesh,o.i);o.x=1e9;const n=1+(R()*3|0);inv[o.k]+=n;msg('+'+n+' '+IT[o.k][1])}break}
-case'rab':case'crab':case'boar':{sw=1;const dm=inv.spear?4:ax()?3:1;setHeld(inv.spear?'spear':bestAxe());o.hp-=dm;chips(o.x,o.g.position.y+.5,o.z,0xaa2222,5);if(o.hp<=0){sc.remove(o.g);AN.splice(AN.indexOf(o),1);const n=o.t=='boar'?3:1;inv.meat+=n;msg('+'+n+' çiğ et')}break}
-case'crate':case'loot':{if(o.done)return msg('Boş');o.done=1;o.m.visible=false;for(const k in o.loot)inv[k=='su'?'su':k]+=o.loot[k];msg(a.t=='loot'?'Yamyam erzağı çaldın!':'Enkazdan erzak aldın');break}
-case'fire':if(inv.fish){inv.fish--;inv.cooked++;msg('Balık pişti')}else if(inv.meat){inv.meat--;inv.cmeat++;msg('Et pişti')}else if(inv.iron&&inv.coal){inv.iron--;inv.coal--;inv.ingot++;msg('Demir külçesi yapıldı')}else msg('Ateş yanıyor. Çiğ yiyecek veya demir+kömür getir');break;
+case'pine':case'palm':{const pw=ax();if(!pw)return msg('Balta lazım! Dal topla → '+kn(K.inv)+' ile balta yap');sw=1;setHeld(bestAxe());sfx('chop');o.hp-=pw;chips(o.x,o.h+1.5,o.z,0x7a5a30);if(a.t=='palm'&&o.co>0){o.co--;inv.coco++}if(o.hp<=0)fell(o);break}
+case'rock':sw=1;sfx('stone');inv.stone++;chips(o.x,o.h+.8,o.z,0x888888);break;
+case'vine':sw=1;inv.dal++;o.x=1e9;zero(vineM,o.i);vined.push(o.i);sfx('rustle');msg('+1 Dal');break;
+case'ore':{const need=OR[o.k].t,pw=pk();if(pw<need)return msg(need==1?'Kazma gerek (Üretim menüsü)':'Daha güçlü kazma gerek');sw=1;setHeld(bestPick());sfx('pick');o.hp-=pw;chips(o.x,o.h+.8,o.z,OR[o.k].c,7);if(o.hp<=0){zero(o.mesh,o.i);mined.push(ORE.indexOf(o));o.x=1e9;const n=1+(R()*3|0);inv[o.k]+=n;msg('+'+n+' '+IT[o.k][1])}break}
+case'rab':case'crab':case'boar':{sw=1;sfx('hit');const dm=inv.spear?4:ax()?3:1;setHeld(inv.spear?'spear':bestAxe());o.hp-=dm;chips(o.x,o.g.position.y+.5,o.z,0xaa2222,5);if(o.hp<=0){sc.remove(o.g);AN.splice(AN.indexOf(o),1);const n=o.t=='boar'?3:1;inv.meat+=n;msg('+'+n+' çiğ et')}break}
+case'crate':case'loot':{if(o.done)return msg('Boş');o.done=1;sfx('open');o.m.visible=false;for(const k in o.loot)inv[k=='su'?'su':k]+=o.loot[k];msg(a.t=='loot'?'Yamyam erzağı çaldın!':'Enkazdan erzak aldın');break}
+case'fire':if(inv.fish||inv.meat)sfx('sizzle');if(inv.fish){inv.fish--;inv.cooked++;msg('Balık pişti')}else if(inv.meat){inv.meat--;inv.cmeat++;msg('Et pişti')}else if(inv.iron&&inv.coal){inv.iron--;inv.coal--;inv.ingot++;msg('Demir külçesi yapıldı')}else msg('Ateş yanıyor. Çiğ yiyecek veya demir+kömür getir');break;
 case'tent':if(light(t%CY)<.3){t=(Math.floor(t/CY)+1)*CY+30;S.en=100;S.hu-=15;S.th-=15;msg('İyi uyudun. Yeni bir gün başladı')}else msg('Henüz uykun yok, gece olunca uyu');break;
 case'chest':{const any=Object.values(inv).some(v=>v>0);if(any){for(const k in inv){o.inv[k]=(o.inv[k]||0)+inv[k];inv[k]=0}setHeld(null);msg('Eşyaları sandığa koydun')}else{for(const k in o.inv){inv[k]+=o.inv[k];o.inv[k]=0}msg('Sandıktan aldın')}}}}
 /* gün-gece */
 const D=C.dayLen*60,NN=Math.max(300,D*.25),CY=D+NN;
 function light(x){if(x<D-60)return 1;if(x<D+60)return 1-(x-D+60)/120;if(x<CY-120)return 0;return(x-CY+120)/120}
 const cDay=new T.Color(0x7ec8f0),cNight=new T.Color(0x03060c),cDusk=new T.Color(0xe0803a),sk=new T.Color();sc.fog=new T.Fog(0,10,100);
+const DIRS=['K','KD','D','GD','G','GB','B','KB'];let rain=0,raining=false,rainT=300+Math.random()*300,fl=0;
+const NR=600,rpos=new Float32Array(NR*3),rg=new T.BufferGeometry();for(let i=0;i<NR;i++){rpos[i*3]=(Math.random()-.5)*40;rpos[i*3+1]=Math.random()*28;rpos[i*3+2]=(Math.random()-.5)*40}
+rg.setAttribute('position',new T.BufferAttribute(rpos,3));const rainP=new T.Points(rg,new T.PointsMaterial({color:0xaac4ff,size:2.2,sizeAttenuation:false,transparent:true,opacity:.55,depthWrite:false}));rainP.frustumCulled=false;rainP.visible=false;sc.add(rainP);
+function rainTick(dt,lv){rainT-=dt;if(rainT<=0){raining=!raining;rainT=raining?90+Math.random()*150:240+Math.random()*300;if(raining)msg('Yağmur başladı…')}
+rain=lp(rain,raining?1:0,Math.min(1,dt*.3));fl=Math.max(0,fl-dt*3);rainP.visible=rain>.03;rainP.material.opacity=.55*rain;
+if(rainP.visible){rainP.position.set(P.x,P.y-3,P.z);const a=rg.attributes.position;for(let i=0;i<NR;i++){let y=a.getY(i)-32*dt;if(y<0)y+=28;a.setY(i,y)}a.needsUpdate=true;S.th=Math.min(100,S.th+.25*rain*dt)}
+if(raining&&rain>.5&&Math.random()<dt*.025){sfx('thunder');fl=1}}
+
 const ov=$('#ov');
-ov.onclick=()=>{if(dead)return;rd.domElement.requestPointerLock&&rd.domElement.requestPointerLock();run=true;ov.style.display='none';if(!go){go=true;$('#dk').style.opacity=0;setTimeout(()=>{$('#dk').style.display='none'},5200);msg('Gözlerini adada açtın. Enkaz arkanda.')}};
+ov.onclick=()=>{if(dead)return;AU.resume();rd.domElement.requestPointerLock&&rd.domElement.requestPointerLock();run=true;ov.style.display='none';if(!go){go=true;$('#dk').style.opacity=0;setTimeout(()=>{$('#dk').style.display='none'},5200);msg('Gözlerini adada açtın. Enkaz arkanda.')}};
 rd.domElement.addEventListener('click',()=>{if(run&&!dead&&document.pointerLockElement!==rd.domElement)rd.domElement.requestPointerLock()});
-document.addEventListener('pointerlockchange',()=>{if(document.pointerLockElement!==rd.domElement&&!dead&&!invOpen&&go){run=false;ov.innerHTML=ovH('Duraklatıldı');ov.style.display='flex';$('#bq').onclick=e=>{e.stopPropagation();location.reload()}}});
+document.addEventListener('pointerlockchange',()=>{if(document.pointerLockElement!==rd.domElement&&!dead&&!invOpen&&go){run=false;if(C.autosave)saveGame();ov.innerHTML=ovH('Duraklatıldı');ov.style.display='flex';$('#bq').onclick=e=>{e.stopPropagation();location.reload()}}});
 document.addEventListener('mousemove',e=>{if(!run||document.pointerLockElement!==rd.domElement)return;const s=C.sens*8e-5;P.yaw-=e.movementX*s;P.pitch=cl(P.pitch-e.movementY*s*(C.invY?-1:1),-1.4,1.4)});
-function hurt(v){S.hp-=v;rd.domElement.style.filter='sepia(1) saturate(4) hue-rotate(-30deg)';setTimeout(()=>rd.domElement.style.filter='',160)}
+function hurt(v){S.hp-=v;if(v>=1)sfx('hurt');rd.domElement.style.filter='sepia(1) saturate(4) hue-rotate(-30deg)';setTimeout(()=>rd.domElement.style.filter='',160)}
 function spawnE(e){for(let i=0;i<40;i++){const q=R()*6.283,d=atk?28+R()*10:26+R()*18,x=P.x+Math.cos(q)*d,z=P.z+Math.sin(q)*d,h=Hh(x,z);if(h>1.4&&h<7&&Math.hypot(x-VX,z-VZ)>16){e.x=x;e.z=z;e.g.position.set(x,h,z);e.g.visible=true;e.st='on';return}}e.tm=2}
 /* döngü */
 const fpsMs=C.fpsLimit==3?0:1000/[30,60,120][C.fpsLimit];let ls=0,ln=performance.now();const DM=[.8,1,1.4,2][C.diff],HM=[.6,1,1.6][C.hunger],TM=[.6,1,1.6][C.thirst];
@@ -501,12 +563,13 @@ S.hu=Math.max(0,S.hu);S.th=Math.max(0,S.th);S.en=cl(S.en,0,100);
 if(torchOn){torchLeft-=dt;if(torchLeft<=0){torchOn=false;msg('Meşale söndü')}}tl.intensity=torchOn?1.5+Math.sin(now*.04)*.3:0;tf.visible=torchOn;
 /* el animasyonu */
 if(sw>0)sw=Math.max(0,sw-dt*3.2);hand.rotation.x=-Math.sin(sw*Math.PI)*1.2;hand.rotation.z=Math.sin(sw*Math.PI)*.4;hand.position.y=-.38+(mv>0?Math.sin(t*(rn?12:8))*.015:0);
+audioTick(dt,lv,mv,rn,h0,gy);rainTick(dt,lv);
 /* köpek balığı */
 if(C.shark){const inW=h0<-.3,pd=Math.hypot(P.x-sx,P.z-sz);let tx,tz,s2;if(inW&&pd<32){tx=P.x;tz=P.z;s2=6}else{shA+=dt*.06;tx=Math.cos(shA)*100;tz=Math.sin(shA)*100;s2=8}
-const dx=tx-sx,dz=tz-sz,d=Math.hypot(dx,dz)||1;if(d>.5){sx+=dx/d*s2*dt;sz+=dz/d*s2*dt;shark.rotation.y=Math.atan2(dx,dz)}shark.position.set(sx,-.1,sz);shCd-=dt;if(inW&&pd<3.2&&shCd<=0){shCd=1;hurt(22*DM);msg('Köpek balığı!')}}
+const dx=tx-sx,dz=tz-sz,d=Math.hypot(dx,dz)||1;if(d>.5){sx+=dx/d*s2*dt;sz+=dz/d*s2*dt;shark.rotation.y=Math.atan2(dx,dz)}shark.position.set(sx,-.1,sz);shCd-=dt;if(inW&&pd<3.2&&shCd<=0){shCd=1;sfx('shark');hurt(22*DM);msg('Köpek balığı!')}}
 /* hayvanlar */
 for(const a of AN){const dx=P.x-a.x,dz=P.z-a.z,d=Math.hypot(dx,dz)||1;a.tm-=dt;a.ph+=dt;let s3=0;
-if(a.t=='boar'){if(d<16&&!(torchOn&&d<10)){a.hd=Math.atan2(dx,dz);s3=5.2;a.cd-=dt;if(d<1.7&&a.cd<=0){a.cd=1.3;hurt(10*DM);msg('Yaban domuzu saldırdı!')}}else{if(a.tm<=0){a.tm=2+R()*3;a.hd=R()*6.28;a.sp=R()<.5?0:1.2}s3=a.sp}}
+if(a.t=='boar'){if(d<16&&!(torchOn&&d<10)){a.hd=Math.atan2(dx,dz);s3=5.2;a.cd-=dt;if(d<1.7&&a.cd<=0){a.cd=1.3;sfx('boar');hurt(10*DM);msg('Yaban domuzu saldırdı!')}}else{if(a.tm<=0){a.tm=2+R()*3;a.hd=R()*6.28;a.sp=R()<.5?0:1.2}s3=a.sp}}
 else{if(d<(a.t=='rab'?9:6)){a.hd=Math.atan2(-dx,-dz);s3=a.t=='rab'?5:3.5}else{if(a.tm<=0){a.tm=1.5+R()*3;a.hd=R()*6.28;a.sp=R()<.5?0:(a.t=='rab'?1.4:.8)}s3=a.sp}}
 const ax2=a.x+Math.sin(a.hd)*s3*dt,az2=a.z+Math.cos(a.hd)*s3*dt,nh=Hh(ax2,az2),lim=a.t=='crab'?[-.1,1.3]:[1,7];if(nh>lim[0]&&nh<lim[1]){a.x=ax2;a.z=az2}else a.hd+=2.5;
 a.g.position.set(a.x,Hh(a.x,a.z)+(s3>0&&a.t=='rab'?Math.abs(Math.sin(a.ph*9))*.3:0),a.z);a.g.rotation.y=a.hd;if(a.t=='crab')a.g.rotation.z=s3>0?Math.sin(a.ph*14)*.06:0}
@@ -516,7 +579,7 @@ if(!atk&&day>C.tribeDay){atk=true;msg('Yamyamlar artık saldırıyor! Meşale ve
 const spd=[3.2,4.2,5.2][C.tribeAgg];
 EN.forEach(e=>{if(e.st==='gone'){e.tm-=dt;if(e.tm<=0)spawnE(e);return}
 const dx=P.x-e.x,dz=P.z-e.z,d=Math.hypot(dx,dz)||1;e.g.rotation.y=Math.atan2(dx,dz);const look=(-dx*fx-dz*fz)/d;
-if(!atk){if((look>.8&&d<55)||d<13){e.st='gone';e.tm=5+R()*9;e.g.visible=false}return}
+if(!atk){if((look>.8&&d<55)||d<13){e.st='gone';e.tm=5+R()*9;e.g.visible=false;sfx('whisper')}return}
 let fd2=99;FIRES.forEach(f=>fd2=Math.min(fd2,Math.hypot(f.x-e.x,f.z-e.z)));const sc2=(torchOn&&d<20)||fd2<14;
 if(sc2){e.x-=dx/d*5*dt;e.z-=dz/d*5*dt;if(d>32){e.st='gone';e.tm=6;e.g.visible=false}}else{e.x+=dx/d*spd*dt;e.z+=dz/d*spd*dt;e.cd-=dt;if(d<1.8&&e.cd<=0){e.cd=1.2;hurt(7*DM*C.tribeAgg+3)}}
 e.g.position.set(e.x,Hh(e.x,e.z),e.z)});
@@ -524,27 +587,32 @@ e.g.position.set(e.x,Hh(e.x,e.z),e.z)});
 for(let i=FT.length-1;i>=0;i--){const f=FT[i];f.t+=dt;const k=Math.min(1,f.t/1.3);f.g.quaternion.setFromAxisAngle(f.ax,k*k*1.5);
 if(k>=1&&!f.d){f.d=1;for(let j=0;j<5;j++){const x=f.o.x+f.dx*(2+j*.8)+(R()-.5),z=f.o.z+f.dz*(2+j*.8)+(R()-.5),m=new T.Mesh(lg,mBark);m.position.set(x,Hh(x,z)+.3,z);m.rotation.y=R()*3;sc.add(m);DR.push({m,x,z,y:m.position.y})}chips(f.o.x,f.o.h+.5,f.o.z,0x2c6a34,10)}
 if(f.t>40){sc.remove(f.g);FT.splice(i,1)}}
-for(let i=DR.length-1;i>=0;i--){const d=DR[i];d.m.rotation.y+=dt;d.m.position.y=d.y+Math.sin(t*3+i)*.06;if(d.w>0)d.w-=dt;else if(Math.hypot(d.x-P.x,d.z-P.z)<1.8){sc.remove(d.m);DR.splice(i,1);const q=d.q||1,kk=d.k||'wood';inv[kk]+=q;msg('+'+q+' '+IT[kk][1])}}
+for(let i=DR.length-1;i>=0;i--){const d=DR[i];d.m.rotation.y+=dt;d.m.position.y=d.y+Math.sin(t*3+i)*.06;if(d.w>0)d.w-=dt;else if(Math.hypot(d.x-P.x,d.z-P.z)<1.8){sc.remove(d.m);DR.splice(i,1);const q=d.q||1,kk=d.k||'wood';inv[kk]+=q;sfx('pickup');msg('+'+q+' '+IT[kk][1])}}
 for(let i=CH.length-1;i>=0;i--){const c=CH[i];c.m.position.x+=c.vx*dt;c.m.position.y+=c.vy*dt;c.m.position.z+=c.vz*dt;c.vy-=12*dt;c.l-=dt;if(c.l<=0){sc.remove(c.m);CH.splice(i,1)}}
 /* ışık ve gökyüzü */
 const a=cl(tt/(D+60),0,1.45)*Math.PI,dx2=Math.cos(a),dy2=Math.sin(a),dz2=.26,dl=Math.hypot(dx2,dy2,dz2);
 sun.position.set(P.x+dx2*150,dy2*150,P.z+40);sun.target.position.set(P.x,0,P.z);sun.intensity=Math.max(0,lv*.95);
-hemi.intensity=.06+.75*lv;amb.intensity=.05+.1*(1-lv);sk.copy(cNight).lerp(cDay,lv).lerp(cDusk,Math.max(0,1-Math.abs(lv-.4)*3.5)*.55);
-sc.background=sk;sc.fog.color.copy(sk);sc.fog.near=lp(6,40,lv);sc.fog.far=lp(55,C.view*.9,lv);
+hemi.intensity=.06+.75*lv+fl*1.5;amb.intensity=.05+.1*(1-lv);sk.copy(cNight).lerp(cDay,lv).lerp(cDusk,Math.max(0,1-Math.abs(lv-.4)*3.5)*.55);
+sk.multiplyScalar(1-.4*rain);sc.background=sk;sc.fog.color.copy(sk);sc.fog.near=lp(6,40,lv);sc.fog.far=lp(55,C.view*.9,lv)*(1-.45*rain);
 sunM.position.set(P.x+dx2/dl*420,dy2/dl*420+1.7,P.z+dz2/dl*420);sunM.lookAt(cam.position);sunM.visible=dy2>-.05;
 moonM.position.set(P.x-dx2/dl*420,-dy2/dl*420+1.7,P.z-dz2/dl*420);moonM.lookAt(cam.position);moonM.visible=-dy2>-.05;
 stars.position.set(P.x,0,P.z);smat.opacity=1-lv;cmat.color.setScalar(.12+.88*lv);CL.forEach(g=>{g.position.x+=1.5*dt;if(g.position.x>300)g.position.x=-300});
 FIRES.forEach(f=>{f.l.intensity=1.5+Math.sin(now*.03+f.x)*.3;f.f.scale.y=1+Math.sin(now*.02+f.z)*.25});vl.intensity=1.4+Math.sin(now*.03)*.3;
 const hr=tt<D+60?6+tt/(D+60)*14:(20+(tt-D-60)/(NN-60)*10)%24;
-$('#clk').textContent='Gün '+day+' · '+String(hr|0).padStart(2,'0')+':'+String(((hr%1)*60)|0).padStart(2,'0');
+$('#clk').textContent='Gün '+day+' · '+String(hr|0).padStart(2,'0')+':'+String(((hr%1)*60)|0).padStart(2,'0')+' · '+DIRS[Math.round(((Math.atan2(fx,-fz)*57.2958+360)%360)/45)%8]+(rain>.3?' · 🌧':'');
 fa.forEach((f,i)=>{f.a+=f.s*dt*.2;fd.position.set(Math.cos(f.a)*f.r,f.y,Math.sin(f.a)*f.r);fd.rotation.y=-(f.a+Math.PI/2);fd.updateMatrix();fm.setMatrixAt(i,fd.matrix)});fm.instanceMatrix.needsUpdate=true;
 if(C.water>0){for(let i=0;i<wp.count;i++)wp.setZ(i,Math.sin(wp.getX(i)*.05+t*1.4)*.12+Math.cos(wp.getY(i)*.06+t)*.1);wp.needsUpdate=true}
-if(S.hp<=0&&!dead){dead=true;document.exitPointerLock();ov.style.display='flex';ov.innerHTML='<h2>Hayatta kalamadın</h2><p>Gün '+day+' boyunca dayandın.</p><button class="sm" id="br">Menüye dön</button>';$('#br').onclick=()=>location.reload()}
-$('#b0').style.width=cl(S.hp,0,100)+'%';$('#b1').style.width=S.hu+'%';$('#b2').style.width=S.th+'%';$('#b3').style.width=S.en+'%';
+if(C.autosave){svT-=dt;if(svT<=0){svT=20;saveGame()}}if(S.hp<=0&&!dead){dead=true;sfx('death');try{localStorage.removeItem('ada_save2')}catch(e){}document.exitPointerLock();ov.style.display='flex';ov.innerHTML='<h2>Hayatta kalamadın</h2><p>Gün '+day+' boyunca dayandın.</p><button class="sm" id="br">Menüye dön</button>';$('#br').onclick=()=>location.reload()}
+$('#vg').style.opacity=S.hp<35?(1-S.hp/35)*.85:0;$('#b0').style.width=cl(S.hp,0,100)+'%';$('#b1').style.width=S.hu+'%';$('#b2').style.width=S.th+'%';$('#b3').style.width=S.en+'%';
 $('#inv').innerHTML=(held?IT[held][0]+' '+IT[held][1]+'<br>':'')+kn(K.inv)+': Envanter/Üretim · '+kn(K.build)+': İnşa · '+kn(K.tool)+': Alet'+(torchLeft>0?'<br>🔥 '+(torchLeft|0)+' sn':'');
 const am=aim(),hh=C.hints?(am?'['+kn(K.use)+'] '+HT[am.t]:(h0<-.15&&h0>-1.7?'['+kn(K.use)+'] Balık tut':'')):'';$('#hint').textContent=hh;
 const bob=C.bob&&mv>0?Math.sin(t*(rn?12:8))*.05:0;cam.position.set(P.x,P.y+(cr?1.1:1.7)+bob,P.z);cam.rotation.set(P.pitch,P.yaw,0,'YXZ')}
 rd.render(sc,cam)}
+let svT=20;
+function saveGame(){try{localStorage.setItem('ada_save2',JSON.stringify({seed:SEED,veg:VEG,t,P:{x:P.x,z:P.z,yaw:P.yaw},S,inv,held,tlf:torchLeft,f:felled,m:mined,v:vined,d:OB.map((o,i)=>o.done?i:-1).filter(i=>i>=0),b:OB.slice(BASE).map(o=>({t:o.t,x:o.x,z:o.z,inv:o.inv}))}))}catch(e){}}
+if(SV){try{t=SV.t;P.x=SV.P.x;P.z=SV.P.z;P.yaw=SV.P.yaw;P.y=Hh(P.x,P.z);Object.assign(S,SV.S);Object.assign(inv,SV.inv);torchLeft=SV.tlf||0;
+SV.f.forEach(i=>{const o=all.find(q=>q.i===i);if(o)rmTree(o)});SV.m.forEach(i=>{const o=ORE[i];if(o){zero(o.mesh,o.i);o.x=1e9}});SV.v.forEach(i=>{const o=VN[i];if(o){o.x=1e9;zero(vineM,o.i)}});SV.d.forEach(i=>{const o=OB[i];if(o){o.done=1;o.m.visible=false}});
+SV.b.forEach(b=>{({fire:mkFire,tent:mkTent,chest:mkChest})[b.t](b.x,b.z);if(b.t=='chest')OB[OB.length-1].inv=b.inv||{}});if(SV.held)setHeld(SV.held)}catch(e){}}
 requestAnimationFrame(tick);
 ov.onclick();
 };
